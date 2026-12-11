@@ -424,7 +424,7 @@ function setPlace(place) {
   document.querySelector('#location-description').textContent = descriptions[place] || descriptions.castle;
   document.querySelector('#intro').style.display = 'none';
   if (!isOutside) {
-    camera.position.set(0, 10, 34);
+    camera.position.set(0, 10, -34);
     controls.target.set(0, 10, 0);
     controls.minDistance = 4; controls.maxDistance = 72;
   } else {
