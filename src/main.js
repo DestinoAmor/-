@@ -402,17 +402,26 @@ const pointer = new THREE.Vector2();
 let currentPlace = 'castle';
 function setPlace(place) {
   currentPlace = place;
-  const isHall = place === 'hall';
-  exterior.visible = !isHall;
-  interior.visible = isHall;
-  document.querySelector('#scene-name').textContent = isHall ? '大礼堂' : '城堡全景';
-  document.querySelector('#location-title').textContent = isHall ? '霍格沃茨 · 大礼堂' : '霍格沃茨 · 城堡庭院';
-  document.querySelector('#location-description').textContent = isHall ? '烛光悬浮在高耸的拱顶之下，长桌静候来客。' : '古老的石墙在暮色中静静伫立。';
+  const isOutside = place === 'castle';
+  exterior.visible = isOutside;
+  interior.visible = !isOutside;
+  Object.entries(interiorScenes).forEach(([key, group]) => { group.visible = key === place; });
+  const names = { castle:'城堡全景', hall:'大礼堂', library:'图书馆', classroom:'魔药教室', astronomy:'天文塔' };
+  const descriptions = {
+    castle:'古老的石墙在暮色中静静伫立。',
+    hall:'烛光悬浮在高耸的拱顶之下，长桌静候来客。',
+    library:'高耸的书架之间，尘封的知识等待被重新发现。',
+    classroom:'坩埚与药剂瓶在昏黄灯火中泛着微光。',
+    astronomy:'抬头仰望穹顶，星辰仿佛触手可及。'
+  };
+  document.querySelector('#scene-name').textContent = names[place] || names.castle;
+  document.querySelector('#location-title').textContent = '霍格沃茨 · ' + (names[place] || names.castle);
+  document.querySelector('#location-description').textContent = descriptions[place] || descriptions.castle;
   document.querySelector('#intro').style.display = 'none';
-  if (isHall) {
-    camera.position.set(0, 11, 38);
-    controls.target.set(0, 11, -3);
-    controls.minDistance = 5; controls.maxDistance = 65;
+  if (!isOutside) {
+    camera.position.set(0, 10, 34);
+    controls.target.set(0, 10, 0);
+    controls.minDistance = 4; controls.maxDistance = 72;
   } else {
     camera.position.set(112, 76, 132);
     controls.target.set(0, 17, 0);
