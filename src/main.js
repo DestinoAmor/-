@@ -39,7 +39,6 @@ const exterior = new THREE.Group();
 const interior = new THREE.Group();
 scene.add(exterior, interior);
 interior.visible = false;
-library.visible = false; classroom.visible = false; astronomy.visible = false;
 const materials = {
   stone: new THREE.MeshStandardMaterial({ color: 0x77716b, roughness: .92 }),
   stoneLight: new THREE.MeshStandardMaterial({ color: 0x9a9081, roughness: .9 }),
