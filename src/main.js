@@ -140,7 +140,54 @@ portal.position.set(0, 9, 76); portal.rotation.y = Math.PI; portal.userData.acti
 const portalLight = new THREE.PointLight(0xd7ae67, 26, 30);
 portalLight.position.set(0, 10, 77); exterior.add(portalLight);
 
-// Additional explorable interiors: library, potions classroom and astronomy tower.
+// Great Hall interior
+const hall = new THREE.Group(); interior.add(hall);
+const hallStone = new THREE.MeshStandardMaterial({ color: 0x625c55, roughness: .9 });
+const hallFloor = new THREE.MeshStandardMaterial({ color: 0x393a3d, roughness: .58 });
+box(hall, [0, -.5, 0], [46, 1, 92], hallFloor);
+box(hall, [-23, 13, 0], [1.2, 27, 92], hallStone);
+box(hall, [23, 13, 0], [1.2, 27, 92], hallStone);
+box(hall, [0, 13, -46], [46, 27, 1.2], hallStone);
+box(hall, [0, 27, 0], [46, 1, 92], materials.dark);
+for (const x of [-22.25, 22.25]) {
+  for (let z = -34; z <= 34; z += 17) {
+    box(hall, [x, 15, z], [1, 15, 3.4], materials.window);
+    box(hall, [x * 1.005, 15, z], [1.5, .45, 4.2], materials.gold);
+  }
+}
+for (const z of [-31, -10, 10, 31]) {
+  for (const x of [-16, 16]) {
+    box(hall, [x, 13, z], [2.5, 26, 2.5], materials.stoneLight);
+    tower(hall, x, z, 1.7, 4, 26);
+  }
+}
+for (const z of [-25, -8, 9, 26]) {
+  box(hall, [-9, 1.3, z], [4.2, 1.1, 12], materials.stoneLight);
+  box(hall, [9, 1.3, z], [4.2, 1.1, 12], materials.stoneLight);
+  for (const x of [-9, 9]) {
+    for (const dz of [-4, 4]) {
+      const candle = new THREE.Mesh(new THREE.CylinderGeometry(.13, .16, 1.1, 8), materials.gold);
+      candle.position.set(x + (Math.random() - .5) * .7, 2.4, z + dz); hall.add(candle);
+      const flame = new THREE.Mesh(new THREE.SphereGeometry(.2, 8, 8), new THREE.MeshBasicMaterial({ color: 0xffc66b }));
+      flame.position.set(candle.position.x, 3.05, candle.position.z); hall.add(flame);
+      const glow = new THREE.PointLight(0xffbd69, 2.5, 9); glow.position.copy(flame.position); hall.add(glow);
+    }
+  }
+}
+for (let z = -30; z <= 30; z += 15) {
+  const chain = new THREE.Mesh(new THREE.CylinderGeometry(.06, .06, 8, 6), materials.gold);
+  chain.position.set(0, 22, z); hall.add(chain);
+  const chandelier = new THREE.Mesh(new THREE.TorusGeometry(2.3, .18, 8, 24), materials.gold);
+  chandelier.position.set(0, 17.8, z); chandelier.rotation.x = Math.PI / 2; hall.add(chandelier);
+  for (let i = 0; i < 6; i++) {
+    const a = i * Math.PI / 3;
+    const flame = new THREE.Mesh(new THREE.SphereGeometry(.22, 8, 8), new THREE.MeshBasicMaterial({ color: 0xffc16c }));
+    flame.position.set(Math.cos(a) * 2.3, 17.8, z + Math.sin(a) * 2.3); hall.add(flame);
+  }
+}
+const returnDoor = box(hall, [0, 5, 44.8], [9, 10, .8], materials.gold);
+returnDoor.userData.action = 'castle';
+const hallLight = new THREE.PointLight(0xffc77b, 24, 75); hallLight.position.set(0, 18, 0); hall.add(hallLight);\n\n// Additional explorable interiors: library, potions classroom and astronomy tower.
 const library = new THREE.Group(); interior.add(library);
 const classroom = new THREE.Group(); interior.add(classroom);
 const astronomy = new THREE.Group(); interior.add(astronomy);
@@ -200,54 +247,7 @@ for(let i=0;i<90;i++) {
  const a=i*2.399, rr=8+(i%7)*1.1;
  star.position.set(Math.cos(a)*rr,10+(i%5)*1.2,Math.sin(a)*rr); astronomy.add(star);
 }
-\n// Great Hall interior
-const hall = new THREE.Group(); interior.add(hall);
-const hallStone = new THREE.MeshStandardMaterial({ color: 0x625c55, roughness: .9 });
-const hallFloor = new THREE.MeshStandardMaterial({ color: 0x393a3d, roughness: .58 });
-box(hall, [0, -.5, 0], [46, 1, 92], hallFloor);
-box(hall, [-23, 13, 0], [1.2, 27, 92], hallStone);
-box(hall, [23, 13, 0], [1.2, 27, 92], hallStone);
-box(hall, [0, 13, -46], [46, 27, 1.2], hallStone);
-box(hall, [0, 27, 0], [46, 1, 92], materials.dark);
-for (const x of [-22.25, 22.25]) {
-  for (let z = -34; z <= 34; z += 17) {
-    box(hall, [x, 15, z], [1, 15, 3.4], materials.window);
-    box(hall, [x * 1.005, 15, z], [1.5, .45, 4.2], materials.gold);
-  }
-}
-for (const z of [-31, -10, 10, 31]) {
-  for (const x of [-16, 16]) {
-    box(hall, [x, 13, z], [2.5, 26, 2.5], materials.stoneLight);
-    tower(hall, x, z, 1.7, 4, 26);
-  }
-}
-for (const z of [-25, -8, 9, 26]) {
-  box(hall, [-9, 1.3, z], [4.2, 1.1, 12], materials.stoneLight);
-  box(hall, [9, 1.3, z], [4.2, 1.1, 12], materials.stoneLight);
-  for (const x of [-9, 9]) {
-    for (const dz of [-4, 4]) {
-      const candle = new THREE.Mesh(new THREE.CylinderGeometry(.13, .16, 1.1, 8), materials.gold);
-      candle.position.set(x + (Math.random() - .5) * .7, 2.4, z + dz); hall.add(candle);
-      const flame = new THREE.Mesh(new THREE.SphereGeometry(.2, 8, 8), new THREE.MeshBasicMaterial({ color: 0xffc66b }));
-      flame.position.set(candle.position.x, 3.05, candle.position.z); hall.add(flame);
-      const glow = new THREE.PointLight(0xffbd69, 2.5, 9); glow.position.copy(flame.position); hall.add(glow);
-    }
-  }
-}
-for (let z = -30; z <= 30; z += 15) {
-  const chain = new THREE.Mesh(new THREE.CylinderGeometry(.06, .06, 8, 6), materials.gold);
-  chain.position.set(0, 22, z); hall.add(chain);
-  const chandelier = new THREE.Mesh(new THREE.TorusGeometry(2.3, .18, 8, 24), materials.gold);
-  chandelier.position.set(0, 17.8, z); chandelier.rotation.x = Math.PI / 2; hall.add(chandelier);
-  for (let i = 0; i < 6; i++) {
-    const a = i * Math.PI / 3;
-    const flame = new THREE.Mesh(new THREE.SphereGeometry(.22, 8, 8), new THREE.MeshBasicMaterial({ color: 0xffc16c }));
-    flame.position.set(Math.cos(a) * 2.3, 17.8, z + Math.sin(a) * 2.3); hall.add(flame);
-  }
-}
-const returnDoor = box(hall, [0, 5, 44.8], [9, 10, .8], materials.gold);
-returnDoor.userData.action = 'castle';
-const hallLight = new THREE.PointLight(0xffc77b, 24, 75); hallLight.position.set(0, 18, 0); hall.add(hallLight);
+\n
 
 
 // --- Architectural detail pass: buttresses, facade rhythm, battlements and grounds ---
