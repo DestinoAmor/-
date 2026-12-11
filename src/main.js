@@ -38,7 +38,7 @@ scene.add(sun);
 const exterior = new THREE.Group();
 const interior = new THREE.Group();
 scene.add(exterior, interior);
-interior.visible = false;
+interior.visible = false;\nlibrary.visible = false; classroom.visible = false; astronomy.visible = false;
 const materials = {
   stone: new THREE.MeshStandardMaterial({ color: 0x77716b, roughness: .92 }),
   stoneLight: new THREE.MeshStandardMaterial({ color: 0x9a9081, roughness: .9 }),
@@ -140,7 +140,67 @@ portal.position.set(0, 9, 76); portal.rotation.y = Math.PI; portal.userData.acti
 const portalLight = new THREE.PointLight(0xd7ae67, 26, 30);
 portalLight.position.set(0, 10, 77); exterior.add(portalLight);
 
-// Great Hall interior
+// Additional explorable interiors: library, potions classroom and astronomy tower.
+const library = new THREE.Group(); interior.add(library);
+const classroom = new THREE.Group(); interior.add(classroom);
+const astronomy = new THREE.Group(); interior.add(astronomy);
+const interiorScenes = { hall, library, classroom, astronomy };
+function roomShell(parent, width, depth, height, floorMat = hallFloor) {
+  box(parent, [0, -.5, 0], [width, 1, depth], floorMat);
+  box(parent, [-width/2, height/2, 0], [1.2, height, depth], hallStone);
+  box(parent, [width/2, height/2, 0], [1.2, height, depth], hallStone);
+  box(parent, [0, height/2, -depth/2], [width, height, 1.2], hallStone);
+  box(parent, [0, height, 0], [width, 1, depth], materials.dark);
+  for (const x of [-width/2+1.1,width/2-1.1]) {
+    for (let z=-depth/2+7;z<depth/2;z+=12) {
+      box(parent,[x,height*.58,z],[.18,4,.12],materials.gold);
+      box(parent,[x,height*.58,z],[.3,3.2,.18],materials.window);
+    }
+  }
+}
+roomShell(library,42,58,19);
+for (const x of [-15,-5,5,15]) {
+  for (const z of [-19,-7,5,17]) {
+    box(library,[x,5,z],[3.4,10,1.2],materials.dark);
+    for(let y=1.8;y<9;y+=2.1) box(library,[x,y,z+.66],[3.25,.12,1.25],materials.stoneLight);
+    for(let j=0;j<8;j++) {
+      const book = new THREE.Mesh(new THREE.BoxGeometry(.28,.9,.8),new THREE.MeshStandardMaterial({color:[0x75433b,0x46566b,0x9b7947,0x425847][j%4],roughness:.8}));
+      book.position.set(x-1.25+j*.35,2.35,z+.55); library.add(book);
+    }
+  }
+}
+box(library,[0,1.2,25],[9,2.4,3],materials.stoneLight);
+for(const x of [-3,0,3]) {
+ const candle=new THREE.Mesh(new THREE.CylinderGeometry(.1,.12,.9,8),materials.gold); candle.position.set(x,2.9,25); library.add(candle);
+ const flame=new THREE.PointLight(0xffc47a,1.5,8); flame.position.set(x,3.6,25); library.add(flame);
+}
+roomShell(classroom,42,54,18);
+for(let z=-17;z<=15;z+=8) for(let x of [-12,0,12]) {
+ box(classroom,[x,1.1,z],[7,1.2,4],materials.stoneLight);
+ box(classroom,[x,2.1,z+1.6],[.8,1.2,.8],materials.dark);
+}
+box(classroom,[0,1.2,-22],[12,2.4,3],materials.dark);
+const cauldronMat=new THREE.MeshStandardMaterial({color:0x222a30,metalness:.7,roughness:.3});
+for(let x of [-14,-7,0,7,14]) {
+ const pot=new THREE.Mesh(new THREE.SphereGeometry(1.35,16,12),cauldronMat); pot.scale.y=.7; pot.position.set(x,2.8,5); classroom.add(pot);
+ const brew=new THREE.Mesh(new THREE.CircleGeometry(.9,20),new THREE.MeshBasicMaterial({color:0x63a58a})); brew.rotation.x=-Math.PI/2; brew.position.set(x,3.65,5); classroom.add(brew);
+ const glow=new THREE.PointLight(0x65b99b,1.1,6); glow.position.set(x,4.2,5); classroom.add(glow);
+}
+roomShell(astronomy,38,42,16);
+const dome=new THREE.Mesh(new THREE.SphereGeometry(18,32,16,0,Math.PI*2,0,Math.PI/2),materials.roof);
+dome.position.y=16; astronomy.add(dome);
+const telescopeMat=new THREE.MeshStandardMaterial({color:0xb08b53,metalness:.72,roughness:.28});
+for(const [x,z] of [[-10,-8],[10,-8],[-10,9],[10,9]]) {
+ const tripod=new THREE.Mesh(new THREE.CylinderGeometry(.12,.18,4,8),materials.dark); tripod.position.set(x,2,z); astronomy.add(tripod);
+ const scope=new THREE.Mesh(new THREE.CylinderGeometry(.38,.55,5,12),telescopeMat); scope.position.set(x,4.4,z); scope.rotation.z=-.5; astronomy.add(scope);
+}
+const starMat=new THREE.MeshBasicMaterial({color:0xe8d7a8});
+for(let i=0;i<90;i++) {
+ const star=new THREE.Mesh(new THREE.SphereGeometry(.11+(i%3)*.04,6,6),starMat);
+ const a=i*2.399, rr=8+(i%7)*1.1;
+ star.position.set(Math.cos(a)*rr,10+(i%5)*1.2,Math.sin(a)*rr); astronomy.add(star);
+}
+\n// Great Hall interior
 const hall = new THREE.Group(); interior.add(hall);
 const hallStone = new THREE.MeshStandardMaterial({ color: 0x625c55, roughness: .9 });
 const hallFloor = new THREE.MeshStandardMaterial({ color: 0x393a3d, roughness: .58 });
@@ -380,7 +440,7 @@ function moveWithKeyboard(delta) {
   if (!keys.size) return;
   const forward = new THREE.Vector3(); camera.getWorldDirection(forward); forward.y = 0; forward.normalize();
   const right = new THREE.Vector3().crossVectors(forward, camera.up).normalize().negate();
-  const speed = (currentPlace === 'hall' ? 13 : 26) * delta;
+  const speed = (currentPlace === 'castle' ? 26 : 13) * delta;
   if (keys.has('w') || keys.has('arrowup')) camera.position.addScaledVector(forward, speed);
   if (keys.has('s') || keys.has('arrowdown')) camera.position.addScaledVector(forward, -speed);
   if (keys.has('d') || keys.has('arrowright')) camera.position.addScaledVector(right, speed);
