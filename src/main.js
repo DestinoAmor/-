@@ -38,7 +38,8 @@ scene.add(sun);
 const exterior = new THREE.Group();
 const interior = new THREE.Group();
 scene.add(exterior, interior);
-interior.visible = false;\nlibrary.visible = false; classroom.visible = false; astronomy.visible = false;
+interior.visible = false;
+library.visible = false; classroom.visible = false; astronomy.visible = false;
 const materials = {
   stone: new THREE.MeshStandardMaterial({ color: 0x77716b, roughness: .92 }),
   stoneLight: new THREE.MeshStandardMaterial({ color: 0x9a9081, roughness: .9 }),
@@ -187,7 +188,9 @@ for (let z = -30; z <= 30; z += 15) {
 }
 const returnDoor = box(hall, [0, 5, 44.8], [9, 10, .8], materials.gold);
 returnDoor.userData.action = 'castle';
-const hallLight = new THREE.PointLight(0xffc77b, 24, 75); hallLight.position.set(0, 18, 0); hall.add(hallLight);\n\n// Additional explorable interiors: library, potions classroom and astronomy tower.
+const hallLight = new THREE.PointLight(0xffc77b, 24, 75); hallLight.position.set(0, 18, 0); hall.add(hallLight);
+
+// Additional explorable interiors: library, potions classroom and astronomy tower.
 const library = new THREE.Group(); interior.add(library);
 const classroom = new THREE.Group(); interior.add(classroom);
 const astronomy = new THREE.Group(); interior.add(astronomy);
@@ -247,7 +250,8 @@ for(let i=0;i<90;i++) {
  const a=i*2.399, rr=8+(i%7)*1.1;
  star.position.set(Math.cos(a)*rr,10+(i%5)*1.2,Math.sin(a)*rr); astronomy.add(star);
 }
-\n
+
+
 
 
 // --- Architectural detail pass: buttresses, facade rhythm, battlements and grounds ---
@@ -396,7 +400,8 @@ for (let i=0;i<5;i++) {
 const libraryExit = box(library,[0,5,27.8],[7,10,.8],materials.gold); libraryExit.userData.action='castle';
 const classroomExit = box(classroom,[0,5,25.8],[7,10,.8],materials.gold); classroomExit.userData.action='castle';
 const astronomyExit = box(astronomy,[0,5,19.8],[7,10,.8],materials.gold); astronomyExit.userData.action='castle';
-\n// Raycast selection and navigation
+
+// Raycast selection and navigation
 const raycaster = new THREE.Raycaster();
 const pointer = new THREE.Vector2();
 let currentPlace = 'castle';
@@ -440,7 +445,8 @@ renderer.domElement.addEventListener('pointerdown', event => {
   pointer.x = (event.clientX / innerWidth) * 2 - 1;
   pointer.y = -(event.clientY / innerHeight) * 2 + 1;
   raycaster.setFromCamera(pointer, camera);
-  const exits = { hall:returnDoor, library:libraryExit, classroom:classroomExit, astronomy:astronomyExit };\n  const targets = currentPlace === 'castle' ? [portal] : [exits[currentPlace]];
+  const exits = { hall:returnDoor, library:libraryExit, classroom:classroomExit, astronomy:astronomyExit };
+  const targets = currentPlace === 'castle' ? [portal] : [exits[currentPlace]];
   const hit = raycaster.intersectObjects(targets, true)[0];
   if (hit?.object.userData.action) setPlace(hit.object.userData.action);
 });
