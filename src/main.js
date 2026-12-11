@@ -392,7 +392,11 @@ for (let i=0;i<5;i++) {
   crest.position.set(-5.5+i*2.75,19.45,0); entranceArch.add(crest);
 }
 
-// Raycast selection and navigation
+
+const libraryExit = box(library,[0,5,27.8],[7,10,.8],materials.gold); libraryExit.userData.action='castle';
+const classroomExit = box(classroom,[0,5,25.8],[7,10,.8],materials.gold); classroomExit.userData.action='castle';
+const astronomyExit = box(astronomy,[0,5,19.8],[7,10,.8],materials.gold); astronomyExit.userData.action='castle';
+\n// Raycast selection and navigation
 const raycaster = new THREE.Raycaster();
 const pointer = new THREE.Vector2();
 let currentPlace = 'castle';
@@ -427,7 +431,7 @@ renderer.domElement.addEventListener('pointerdown', event => {
   pointer.x = (event.clientX / innerWidth) * 2 - 1;
   pointer.y = -(event.clientY / innerHeight) * 2 + 1;
   raycaster.setFromCamera(pointer, camera);
-  const targets = currentPlace === 'castle' ? [portal] : [returnDoor];
+  const exits = { hall:returnDoor, library:libraryExit, classroom:classroomExit, astronomy:astronomyExit };\n  const targets = currentPlace === 'castle' ? [portal] : [exits[currentPlace]];
   const hit = raycaster.intersectObjects(targets, true)[0];
   if (hit?.object.userData.action) setPlace(hit.object.userData.action);
 });
