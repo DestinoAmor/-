@@ -435,16 +435,22 @@ function setPlace(place) {
   document.querySelector('#location-title').textContent = '霍格沃茨 · ' + (names[place] || names.castle);
   document.querySelector('#location-description').textContent = descriptions[place] || descriptions.castle;
   document.querySelector('#intro').style.display = 'none';
-  if (!isOutside) {
-    camera.position.set(0, 10, -34);
-    controls.target.set(0, 10, 0);
-    controls.minDistance = 4; controls.maxDistance = 72;
+  if (walkMode) {
+    const starts = { castle: [0, 1.7, 112], hall: [0, 1.7, 35], library: [0, 1.7, 15], classroom: [0, 1.7, 13], astronomy: [0, 1.7, 9] };
+    camera.position.set(...starts[place]);
+    camera.rotation.set(0, isOutside ? 0 : Math.PI, 0);
   } else {
-    camera.position.set(112, 76, 132);
-    controls.target.set(0, 17, 0);
-    controls.minDistance = 12; controls.maxDistance = 330;
+    if (!isOutside) {
+      camera.position.set(0, 10, -34);
+      controls.target.set(0, 10, 0);
+      controls.minDistance = 4; controls.maxDistance = 72;
+    } else {
+      camera.position.set(112, 76, 132);
+      controls.target.set(0, 17, 0);
+      controls.minDistance = 12; controls.maxDistance = 330;
+    }
+    controls.update();
   }
-  controls.update();
   document.querySelector('#map-panel').classList.remove('open');
 }
 document.querySelector('#enter-button').addEventListener('click', () => setPlace('castle'));
@@ -484,7 +490,31 @@ addEventListener('keydown', e => {
   if (walkMode && e.key.toLowerCase() === 'e') interactNearby();
 });
 addEventListener('keyup', e => keys.delete(e.key.toLowerCase()));
+function interactNearby() {
+  if (currentPlace === 'castle') {
+    if (Math.hypot(camera.position.x, camera.position.z - 76) < 13) setPlace('hall');
+    return;
+  }
+  const exits = { hall: 44.8, library: 27.8, classroom: 25.8, astronomy: 19.8 };
+  const exitZ = exits[currentPlace];
+  if (exitZ !== undefined && Math.hypot(camera.position.x, camera.position.z - exitZ) < 9) setPlace('castle');
+}
 function moveWithKeyboard(delta) {
+  if (walkMode) {
+    if (!walkControls.isLocked) return;
+    const forward = Number(keys.has('w') || keys.has('arrowup')) - Number(keys.has('s') || keys.has('arrowdown'));
+    const side = Number(keys.has('d') || keys.has('arrowright')) - Number(keys.has('a') || keys.has('arrowleft'));
+    if (forward || side) {
+      const step = walkSpeed * delta * (forward && side ? .7071 : 1);
+      if (forward) walkControls.moveForward(forward * step);
+      if (side) walkControls.moveRight(side * step);
+      const b = walkBounds[currentPlace];
+      camera.position.x = THREE.MathUtils.clamp(camera.position.x, b.minX, b.maxX);
+      camera.position.z = THREE.MathUtils.clamp(camera.position.z, b.minZ, b.maxZ);
+      camera.position.y = 1.7;
+    }
+    return;
+  }
   if (!keys.size) return;
   const forward = new THREE.Vector3(); camera.getWorldDirection(forward); forward.y = 0; forward.normalize();
   const right = new THREE.Vector3().crossVectors(forward, camera.up).normalize().negate();
@@ -501,7 +531,7 @@ function animate() {
   requestAnimationFrame(animate);
   const delta = Math.min(clock.getDelta(), .04);
   moveWithKeyboard(delta);
-  controls.update();
+  if (!walkMode) controls.update();
   portal.rotation.z += delta * .35;
   renderer.render(scene, camera);
 }
