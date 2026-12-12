@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { PointerLockControls } from 'three/addons/controls/PointerLockControls.js';
 import './style.css';
 
 const canvas = document.querySelector('#world');
@@ -25,6 +26,18 @@ controls.dampingFactor = 0.055;
 controls.minDistance = 12;
 controls.maxDistance = 330;
 controls.maxPolarAngle = Math.PI * 0.49;
+
+// First-person exploration controls. Orbit mode remains available at any time.
+const walkControls = new PointerLockControls(camera, renderer.domElement);
+let walkMode = false;
+const walkSpeed = 18;
+const walkBounds = {
+  castle: { minX: -190, maxX: 190, minZ: -190, maxZ: 125 },
+  hall: { minX: -20, maxX: 20, minZ: -41, maxZ: 41 },
+  library: { minX: -18, maxX: 18, minZ: -25, maxZ: 24 },
+  classroom: { minX: -18, maxX: 18, minZ: -22, maxZ: 21 },
+  astronomy: { minX: -16, maxX: 16, minZ: -17, maxZ: 16 }
+};
 
 scene.add(new THREE.HemisphereLight(0xcbd8ed, 0x35302a, 1.7));
 const sun = new THREE.DirectionalLight(0xffdfb0, 3.2);
@@ -437,6 +450,20 @@ function setPlace(place) {
 document.querySelector('#enter-button').addEventListener('click', () => setPlace('castle'));
 document.querySelector('.brand').addEventListener('click', e => { e.preventDefault(); setPlace('castle'); });
 document.querySelector('#map-button').addEventListener('click', () => document.querySelector('#map-panel').classList.toggle('open'));
+document.querySelector('#walk-button').addEventListener('click', () => {
+  walkMode = !walkMode;
+  controls.enabled = !walkMode;
+  document.querySelector('#walk-button').textContent = walkMode ? '退出漫游' : '第一人称漫游';
+  document.querySelector('#walk-hint').textContent = walkMode ? '点击画面锁定鼠标 · WASD 行走 · E 使用门 · ESC 释放鼠标' : '拖动环顾 · 滚轮缩放 · WASD 移动观察';
+  if (walkMode) {
+    setPlace(currentPlace);
+    walkControls.lock();
+  } else {
+    walkControls.unlock();
+    setPlace(currentPlace);
+  }
+});
+renderer.domElement.addEventListener('click', () => { if (walkMode && !walkControls.isLocked) walkControls.lock(); });
 document.querySelector('#close-map').addEventListener('click', () => document.querySelector('#map-panel').classList.remove('open'));
 document.querySelectorAll('[data-place]').forEach(button => button.addEventListener('click', () => setPlace(button.dataset.place)));
 renderer.domElement.addEventListener('pointerdown', event => {
@@ -452,7 +479,10 @@ renderer.domElement.addEventListener('pointerdown', event => {
 
 // Keyboard navigation; orbit remains mouse-driven.
 const keys = new Set();
-addEventListener('keydown', e => { if (['w','a','s','d','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.key)) keys.add(e.key.toLowerCase()); });
+addEventListener('keydown', e => {
+  if (['w','a','s','d','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.key)) keys.add(e.key.toLowerCase());
+  if (walkMode && e.key.toLowerCase() === 'e') interactNearby();
+});
 addEventListener('keyup', e => keys.delete(e.key.toLowerCase()));
 function moveWithKeyboard(delta) {
   if (!keys.size) return;
