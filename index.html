@@ -18,7 +18,13 @@
       <aside class="location-card" id="location-card"><span class="card-kicker">CURRENT LOCATION</span><strong id="location-title">霍格沃茨 · 城堡庭院</strong><span id="location-description">古老的石墙在暮色中静静伫立。</span></aside>
       <nav class="map-panel" id="map-panel" aria-label="地点导航"><div class="panel-heading"><div><span class="card-kicker">EXPLORE THE GROUNDS</span><strong>地点导航</strong></div><button id="close-map" class="icon-button" aria-label="关闭地点导航">×</button></div><button class="place-link" data-place="castle">✧ <span>城堡全景</span><small>GROUNDS</small></button><button class="place-link" data-place="hall">✧ <span>大礼堂</span><small>GREAT HALL</small></button><button class="place-link" data-place="library">✧ <span>图书馆</span><small>LIBRARY</small></button><button class="place-link" data-place="classroom">✧ <span>魔药教室</span><small>POTIONS</small></button><button class="place-link" data-place="astronomy">✧ <span>天文塔</span><small>ASTRONOMY</small></button><p class="panel-note">通过金色门返回城堡庭院。更多地点将逐步开放。</p></nav>
       <footer class="bottom-hud"><div class="hint" id="walk-hint">拖动环顾 · 滚轮缩放 · WASD 移动观察</div><div class="version">PROTOTYPE <b>0.3.0</b></div></footer>
-      <div class="crosshair" aria-hidden="true">+</div><div id="loading" class="loading"><span class="loading-star">✦</span><span>正在唤醒城堡…</span></div>
+      <div class="crosshair" aria-hidden="true">+</div>
+      <div id="touch-controls" aria-label="触屏漫游控制">
+        <div id="touch-stick" class="touch-stick" aria-label="移动摇杆"><div id="touch-knob" class="touch-knob"></div></div>
+        <button id="touch-interact" class="touch-interact" type="button">使用</button>
+        <span class="touch-look-hint">拖动此处转向</span>
+      </div>
+      <div id="loading" class="loading"><span class="loading-star">✦</span><span>正在唤醒城堡…</span></div>
     </div>
     <script type="module" src="/src/main.js"></script>
   </body>
