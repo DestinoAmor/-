@@ -30,6 +30,11 @@ controls.maxPolarAngle = Math.PI * 0.49;
 // First-person exploration controls. Orbit mode remains available at any time.
 const walkControls = new PointerLockControls(camera, renderer.domElement);
 let walkMode = false;
+const isTouchDevice = matchMedia('(pointer: coarse)').matches || navigator.maxTouchPoints > 0;
+let touchLookPointer = null;
+let lastLookX = 0, lastLookY = 0;
+let joystickPointer = null;
+let joystickX = 0, joystickY = 0;
 const walkSpeed = 18;
 const walkBounds = {
   castle: { minX: -190, maxX: 190, minZ: -190, maxZ: 125 },
@@ -456,24 +461,75 @@ function setPlace(place) {
 document.querySelector('#enter-button').addEventListener('click', () => setPlace('castle'));
 document.querySelector('.brand').addEventListener('click', e => { e.preventDefault(); setPlace('castle'); });
 document.querySelector('#map-button').addEventListener('click', () => document.querySelector('#map-panel').classList.toggle('open'));
-document.querySelector('#walk-button').addEventListener('click', () => {
+const walkButton = document.querySelector('#walk-button');
+const touchControls = document.querySelector('#touch-controls');
+const touchStick = document.querySelector('#touch-stick');
+const touchKnob = document.querySelector('#touch-knob');
+const touchInteract = document.querySelector('#touch-interact');
+function refreshWalkUI() {
+  walkButton.textContent = walkMode ? '退出漫游' : (isTouchDevice ? '触控漫游' : '第一人称漫游');
+  document.querySelector('#walk-hint').textContent = walkMode
+    ? (isTouchDevice ? '左侧摇杆移动 · 拖动右侧画面转向 · 使用门按钮交互' : '点击画面锁定鼠标 · WASD 行走 · E 使用门 · ESC 释放鼠标')
+    : '拖动环顾 · 滚轮缩放 · WASD 移动观察';
+  touchControls.classList.toggle('active', walkMode && isTouchDevice);
+  document.querySelector('.crosshair').style.opacity = walkMode && isTouchDevice ? '.75' : '0';
+}
+walkButton.addEventListener('click', () => {
   walkMode = !walkMode;
   controls.enabled = !walkMode;
-  document.querySelector('#walk-button').textContent = walkMode ? '退出漫游' : '第一人称漫游';
-  document.querySelector('#walk-hint').textContent = walkMode ? '点击画面锁定鼠标 · WASD 行走 · E 使用门 · ESC 释放鼠标' : '拖动环顾 · 滚轮缩放 · WASD 移动观察';
   if (walkMode) {
     setPlace(currentPlace);
-    walkControls.lock();
+    if (!isTouchDevice) walkControls.lock();
   } else {
     walkControls.unlock();
     setPlace(currentPlace);
   }
+  refreshWalkUI();
 });
-renderer.domElement.addEventListener('click', () => { if (walkMode && !walkControls.isLocked) walkControls.lock(); });
+renderer.domElement.addEventListener('click', () => { if (walkMode && !isTouchDevice && !walkControls.isLocked) walkControls.lock(); });
+touchInteract.addEventListener('pointerdown', event => { event.preventDefault(); interactNearby(); });
+touchStick.addEventListener('pointerdown', event => {
+  if (!walkMode || !isTouchDevice) return;
+  event.preventDefault(); joystickPointer = event.pointerId; touchStick.setPointerCapture(event.pointerId);
+  updateJoystick(event);
+});
+touchStick.addEventListener('pointermove', event => { if (event.pointerId === joystickPointer) updateJoystick(event); });
+function resetJoystick() {
+  joystickPointer = null; joystickX = 0; joystickY = 0;
+  touchKnob.style.transform = 'translate(0px, 0px)';
+}
+function updateJoystick(event) {
+  const rect = touchStick.getBoundingClientRect();
+  const dx = event.clientX - (rect.left + rect.width / 2);
+  const dy = event.clientY - (rect.top + rect.height / 2);
+  const max = rect.width * .31, length = Math.hypot(dx, dy), scale = length > max ? max / length : 1;
+  const x = dx * scale, y = dy * scale;
+  joystickX = x / max; joystickY = y / max;
+  touchKnob.style.transform = `translate(${x}px, ${y}px)`;
+}
+touchStick.addEventListener('pointerup', resetJoystick);
+touchStick.addEventListener('pointercancel', resetJoystick);
+renderer.domElement.addEventListener('pointerdown', event => {
+  if (!walkMode || !isTouchDevice) return;
+  if (event.clientX < innerWidth * .42) return;
+  touchLookPointer = event.pointerId; lastLookX = event.clientX; lastLookY = event.clientY;
+});
+addEventListener('pointermove', event => {
+  if (!walkMode || !isTouchDevice || event.pointerId !== touchLookPointer) return;
+  const dx = event.clientX - lastLookX, dy = event.clientY - lastLookY;
+  lastLookX = event.clientX; lastLookY = event.clientY;
+  camera.rotation.order = 'YXZ';
+  camera.rotation.y -= dx * .0042;
+  camera.rotation.x -= dy * .0035;
+  camera.rotation.x = THREE.MathUtils.clamp(camera.rotation.x, -1.35, 1.35);
+});
+function releaseTouchLook(event) { if (event.pointerId === touchLookPointer) touchLookPointer = null; }
+addEventListener('pointerup', releaseTouchLook);
+addEventListener('pointercancel', releaseTouchLook);
 document.querySelector('#close-map').addEventListener('click', () => document.querySelector('#map-panel').classList.remove('open'));
 document.querySelectorAll('[data-place]').forEach(button => button.addEventListener('click', () => setPlace(button.dataset.place)));
 renderer.domElement.addEventListener('pointerdown', event => {
-  if (event.button !== 0) return;
+  if (walkMode || event.button !== 0) return;
   pointer.x = (event.clientX / innerWidth) * 2 - 1;
   pointer.y = -(event.clientY / innerHeight) * 2 + 1;
   raycaster.setFromCamera(pointer, camera);
@@ -501,6 +557,23 @@ function interactNearby() {
 }
 function moveWithKeyboard(delta) {
   if (walkMode) {
+    if (isTouchDevice) {
+      const forward = -joystickY;
+      const side = joystickX;
+      if (Math.abs(forward) > .04 || Math.abs(side) > .04) {
+        const step = walkSpeed * delta;
+        const direction = new THREE.Vector3();
+        camera.getWorldDirection(direction); direction.y = 0; direction.normalize();
+        const right = new THREE.Vector3().crossVectors(direction, camera.up).normalize().negate();
+        camera.position.addScaledVector(direction, forward * step);
+        camera.position.addScaledVector(right, side * step);
+        const b = walkBounds[currentPlace];
+        camera.position.x = THREE.MathUtils.clamp(camera.position.x, b.minX, b.maxX);
+        camera.position.z = THREE.MathUtils.clamp(camera.position.z, b.minZ, b.maxZ);
+        camera.position.y = 1.7;
+      }
+      return;
+    }
     if (!walkControls.isLocked) return;
     const forward = Number(keys.has('w') || keys.has('arrowup')) - Number(keys.has('s') || keys.has('arrowdown'));
     const side = Number(keys.has('d') || keys.has('arrowright')) - Number(keys.has('a') || keys.has('arrowleft'));
@@ -541,4 +614,5 @@ addEventListener('resize', () => {
   renderer.setSize(innerWidth, innerHeight);
   renderer.setPixelRatio(Math.min(devicePixelRatio, 1.8));
 });
+refreshWalkUI();
 setTimeout(() => document.querySelector('#loading').classList.add('done'), 900);
