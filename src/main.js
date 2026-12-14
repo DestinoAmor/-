@@ -121,16 +121,16 @@ path.rotation.y = .12;
 // Castle base, keep, wings and clustered towers
 box(exterior, [0, 3, 0], [84, 6, 65], materials.dark);
 building(castleArchitecture, 0, 0, 42, 34, 48, { towers: true });
-building(exterior, -42, 8, 25, 30, 31, { towers: true });
-building(exterior, 43, 5, 27, 31, 35, { towers: true });
-building(exterior, -12, -34, 30, 22, 27, { towers: true });
-building(exterior, 25, -33, 27, 23, 30, { towers: true });
+building(castleArchitecture, -42, 8, 25, 30, 31, { towers: true });
+building(castleArchitecture, 43, 5, 27, 31, 35, { towers: true });
+building(castleArchitecture, -12, -34, 30, 22, 27, { towers: true });
+building(castleArchitecture, 25, -33, 27, 23, 30, { towers: true });
 tower(castleArchitecture, 0, 0, 6, 78, 48);
-tower(exterior, -20, 2, 4.4, 57, 30);
-tower(exterior, 20, 2, 4.8, 63, 34);
-tower(exterior, 0, -26, 3.8, 48, 25);
-tower(exterior, 58, -8, 3.5, 48, 20);
-tower(exterior, -57, -8, 3.5, 48, 20);
+tower(castleArchitecture, -20, 2, 4.4, 57, 30);
+tower(castleArchitecture, 20, 2, 4.8, 63, 34);
+tower(castleArchitecture, 0, -26, 3.8, 48, 25);
+tower(castleArchitecture, 58, -8, 3.5, 48, 20);
+tower(castleArchitecture, -57, -8, 3.5, 48, 20);
 
 // Courtyard walls and entrance gate
 box(exterior, [-58, 7, 48], [3, 14, 54], materials.stone);
@@ -138,8 +138,8 @@ box(exterior, [58, 7, 48], [3, 14, 54], materials.stone);
 box(exterior, [0, 15, 74], [119, 30, 3], materials.stone);
 box(exterior, [-9, 15, 74], [13, 32, 5], materials.stone);
 box(exterior, [9, 15, 74], [13, 32, 5], materials.stone);
-tower(exterior, -9, 74, 5, 25, 30);
-tower(exterior, 9, 74, 5, 25, 30);
+tower(castleArchitecture, -9, 74, 5, 25, 30);
+tower(castleArchitecture, 9, 74, 5, 25, 30);
 
 // Small surrounding structures, trees and lanterns
 for (let i = 0; i < 32; i++) {
@@ -397,7 +397,7 @@ function addFacadePass() {
     facadeWindow(exterior, x, 25, 23, 'front', .72);
   }
 }
-addFacadePass();
+// Castle facades are supplied by the Blender asset; avoid layering the old box-based facade pass.
 addCourtyardDetails(exterior);
 addGroundRidges(exterior);
 makeBridge(exterior);
