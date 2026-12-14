@@ -426,6 +426,9 @@ const astronomyExit = box(astronomy,[0,5,19.8],[7,10,.8],materials.gold); astron
 const castleAssetLoader = new GLTFLoader();
 castleAssetLoader.load('./assets/hogwarts-castle.glb', (gltf) => {
   castleArchitecture.clear();
+  // Blender source geometry is authored Y-up; glTF's Blender export conversion leaves it Z-up.
+  // Rotate the imported root into Three.js Y-up so walls, towers and spires stand vertically.
+  gltf.scene.rotation.x = -Math.PI / 2;
   castleArchitecture.add(gltf.scene);
   gltf.scene.traverse((object) => {
     if (object.isMesh) {
