@@ -4,27 +4,27 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#10131d" />
-    <meta name="description" content="A fan-made, explorable 3D magical castle experience." />
-    <title>Hogwarts — The Living Castle</title>
+    <meta name="description" content="A canon-inspired Highland landscape and distant castle, explored through cinematic viewpoints." />
+    <title>Hogwarts — Across the Black Lake</title>
   </head>
   <body>
     <div id="app">
-      <canvas id="world" aria-label="可交互的霍格沃茨风格3D城堡场景"></canvas>
+      <canvas id="world" aria-label="黑湖、苏格兰高地与霍格沃茨远景"></canvas>
       <header class="topbar">
-        <a class="brand" href="#" aria-label="返回城堡总览"><span class="brand-mark">✦</span><span><strong>THE LIVING CASTLE</strong><small>AN EXPLORABLE MAGICAL WORLD</small></span></a>
-        <div class="topbar-right"><span class="status-dot"></span><span id="scene-name">城堡全景</span><button id="walk-button" class="quiet-button" type="button">第一人称漫游</button><button id="map-button" class="quiet-button" type="button">地点</button></div>
+        <a class="brand" href="#" aria-label="返回城堡总览"><span class="brand-mark">✦</span><span><strong>THE LIVING CASTLE</strong><small>A CINEMATIC HIGHLAND RECONSTRUCTION</small></span></a>
+        <div class="topbar-right"><span class="status-dot"></span><span id="scene-name">城堡全景</span><button id="walk-button" class="quiet-button" type="button">场景视角</button><button id="map-button" class="quiet-button" type="button">地点</button></div>
       </header>
-      <section class="intro" id="intro"><p class="eyebrow">A WORLD WAITING TO BE DISCOVERED</p><h1>魔法世界，<em>由此展开。</em></h1><p class="intro-copy">从城堡上空俯瞰群峰与黑湖，再沿着石阶走进古老的大厅。</p><button id="enter-button" class="primary-button" type="button">进入探索 <span>↗</span></button></section>
+      <section class="intro" id="intro"><p class="eyebrow">A WORLD WAITING TO BE DISCOVERED</p><h1>越过黑湖，<em>望见霍格沃茨。</em></h1><p class="intro-copy">雾气漫过苏格兰高地，湖水映着远方的岩壁与古老城堡。</p><button id="enter-button" class="primary-button" type="button">进入湖畔 <span>↗</span></button></section>
       <aside class="location-card" id="location-card"><span class="card-kicker">CURRENT LOCATION</span><strong id="location-title">霍格沃茨 · 城堡庭院</strong><span id="location-description">古老的石墙在暮色中静静伫立。</span></aside>
-      <nav class="map-panel" id="map-panel" aria-label="地点导航"><div class="panel-heading"><div><span class="card-kicker">EXPLORE THE GROUNDS</span><strong>地点导航</strong></div><button id="close-map" class="icon-button" aria-label="关闭地点导航">×</button></div><button class="place-link" data-place="castle">✧ <span>城堡全景</span><small>GROUNDS</small></button><button class="place-link" data-place="hall">✧ <span>大礼堂</span><small>GREAT HALL</small></button><button class="place-link" data-place="library">✧ <span>图书馆</span><small>LIBRARY</small></button><button class="place-link" data-place="classroom">✧ <span>魔药教室</span><small>POTIONS</small></button><button class="place-link" data-place="astronomy">✧ <span>天文塔</span><small>ASTRONOMY</small></button><p class="panel-note">通过金色门返回城堡庭院。更多地点将逐步开放。</p></nav>
-      <footer class="bottom-hud"><div class="hint" id="walk-hint">拖动环顾 · 滚轮缩放 · WASD 移动观察</div><div class="version">PROTOTYPE <b>0.3.0</b></div></footer>
+      <nav class="map-panel" id="map-panel" aria-label="地点导航"><div class="panel-heading"><div><span class="card-kicker">EXPLORE THE GROUNDS</span><strong>地点导航</strong></div><button id="close-map" class="icon-button" aria-label="关闭地点导航">×</button></div><button class="place-link" data-place="castle">✧ <span>黑湖与霍格沃茨</span><small>WIDE VIEW</small></button><button class="place-link" data-place="hall">✧ <span>黑湖东岸</span><small>SHORE</small></button><button class="place-link" data-place="library">✧ <span>悬崖与城堡</span><small>CLIFF</small></button><button class="place-link" data-place="classroom">✧ <span>禁林边缘</span><small>FOREST</small></button><button class="place-link" data-place="astronomy"></button><p class="panel-note">切换镜头，观察湖岸、悬崖与高地森林。</p></nav>
+      <footer class="bottom-hud"><div class="hint" id="walk-hint">拖动环顾 · 滚轮缩放 · 点击地点切换视角</div><div class="version">PROTOTYPE <b>0.3.0</b></div></footer>
       <div class="crosshair" aria-hidden="true">+</div>
       <div id="touch-controls" aria-label="触屏漫游控制">
         <div id="touch-stick" class="touch-stick" aria-label="移动摇杆"><div id="touch-knob" class="touch-knob"></div></div>
         <button id="touch-interact" class="touch-interact" type="button">使用</button>
         <span class="touch-look-hint">拖动此处转向</span>
       </div>
-      <div id="loading" class="loading"><span class="loading-star">✦</span><span>正在唤醒城堡…</span></div>
+      <div id="loading" class="loading"><span class="loading-star">✦</span><span>正在穿过高地雾气…</span></div>
     </div>
     <script type="module" src="/src/main.js"></script>
   </body>
