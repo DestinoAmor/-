@@ -153,12 +153,33 @@ facade("West residential wing",-42,8,25,30,31,3)
 facade("East residential wing",43,5,27,31,35,3)
 facade("Rear chapel",-12,-34,30,22,27,3)
 facade("Rear gallery",25,-33,27,23,30,3)
+# Additional offset ranges: Hogwarts should read as a rambling, accreted complex,
+# not a symmetrical five-block palace. These volumes create overlapping rooflines,
+# secondary courts and several different building heights.
+facade("Northwest old range",-66,-24,25,19,24,2)
+facade("West cloister range",-70,17,23,18,21,2)
+facade("East long range",68,2,25,19,28,3)
+facade("Southeast chapel annex",48,-51,21,18,23,2)
+facade("Northern gallery",-5,-59,34,16,19,2)
+facade("Southwest gate range",-37,46,22,17,20,2)
+
+# Short connecting galleries make the additions feel like one accumulated school.
+cube("Northwest connecting gallery",(-52,11,-17),(18,14,9),stone,.24)
+cube("West cloister connecting gallery",(-55,10,13),(18,13,8),stone,.22)
+cube("East connecting gallery",(55,13,1),(19,15,9),stone,.22)
+cube("Northern upper gallery",(1,14,-47),(13,16,9),stone,.2)
+cube("Southeast connecting passage",(37,11,-39),(13,13,8),stone,.2)
+
 # Distinctive skyline, with varied tower heights and diameters.
 for args in [
     (0,0,6.2,78,48),(-20,2,4.5,57,30),(20,2,4.9,63,34),
     (0,-26,3.9,48,25),(58,-8,3.7,48,20),(-57,-8,3.7,48,20),
     (-55,20,3.0,39,22),(55,23,3.2,43,20),(-34,-38,2.6,34,18),
-    (34,-40,2.8,38,18),(0,26,3.0,44,28)
+    (34,-40,2.8,38,18),(0,26,3.0,44,28),
+    (-76,-28,3.1,43,17),(76,-20,4.0,52,18),
+    (-67,43,2.8,36,15),(52,48,3.3,44,17),
+    (-25,-64,2.4,34,15),(31,-61,2.6,38,15),
+    (-80,8,2.6,31,16),(79,19,2.9,35,15)
 ]:
     tower(*args)
 
