@@ -1,4 +1,4 @@
-name: Deploy 3D world to GitHub Pages
+name: Build Blender castle and deploy 3D world
 
 on:
   push:
@@ -20,6 +20,14 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+      - name: Install Blender
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y blender
+      - name: Generate castle asset with Blender
+        run: |
+          mkdir -p public/assets
+          CASTLE_OUTPUT=public/assets/hogwarts-castle.glb blender --background --python tools/blender/build_castle.py
       - name: Set up Node
         uses: actions/setup-node@v4
         with:
@@ -35,7 +43,7 @@ jobs:
   deploy:
     environment:
       name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+      url: \${{ steps.deployment.outputs.page_url }}
     runs-on: ubuntu-latest
     needs: build
     steps:
