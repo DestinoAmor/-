@@ -1,4 +1,4 @@
-name: Build Blender castle and deploy 3D world
+name: Build and deploy the Hogwarts landscape
 
 on:
   push:
@@ -20,18 +20,28 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
-      - name: Install Blender
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y blender
-      - name: Generate castle asset with Blender
-        run: |
-          mkdir -p public/assets
-          CASTLE_OUTPUT=public/assets/hogwarts-castle.glb blender --background --python tools/blender/build_castle.py
       - name: Set up Node
         uses: actions/setup-node@v4
         with:
           node-version: 22
+      - name: Download CC0 PBR materials
+        run: |
+          set -euo pipefail
+          mkdir -p public/assets/materials
+          cd public/assets/materials
+          BASE="https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k"
+          curl -fL --retry 3 "$BASE/rocky_terrain/rocky_terrain_diff_2k.jpg" -o rocky_terrain_diff_2k.jpg
+          curl -fL --retry 3 "$BASE/rocky_terrain/rocky_terrain_nor_gl_2k.jpg" -o rocky_terrain_nor_gl_2k.jpg
+          curl -fL --retry 3 "$BASE/rocky_terrain/rocky_terrain_rough_2k.jpg" -o rocky_terrain_rough_2k.jpg
+          curl -fL --retry 3 "$BASE/stone_wall_04/stone_wall_04_diff_2k.jpg" -o stone_wall_04_diff_2k.jpg
+          curl -fL --retry 3 "$BASE/stone_wall_04/stone_wall_04_nor_gl_2k.jpg" -o stone_wall_04_nor_gl_2k.jpg
+          curl -fL --retry 3 "$BASE/stone_wall_04/stone_wall_04_rough_2k.jpg" -o stone_wall_04_rough_2k.jpg
+          curl -fL --retry 3 "$BASE/roof_slates_02/roof_slates_02_diff_2k.jpg" -o roof_slates_02_diff_2k.jpg
+          curl -fL --retry 3 "$BASE/roof_slates_02/roof_slates_02_nor_gl_2k.jpg" -o roof_slates_02_nor_gl_2k.jpg
+          curl -fL --retry 3 "$BASE/roof_slates_02/roof_slates_02_rough_2k.jpg" -o roof_slates_02_rough_2k.jpg
+          test -s rocky_terrain_diff_2k.jpg
+          test -s stone_wall_04_diff_2k.jpg
+          test -s roof_slates_02_diff_2k.jpg
       - name: Install dependencies
         run: npm install
       - name: Build
