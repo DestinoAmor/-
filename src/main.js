@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { buildHogwartsCastle } from './castle.js';
 import './style.css';
 
 const canvas = document.querySelector('#world');
@@ -79,7 +79,19 @@ for(let i=0;i<pos.count;i++){
 }
 terrainGeo.setAttribute('color',new THREE.Float32BufferAttribute(colors,3));
 terrainGeo.computeVertexNormals();
-const terrainMat=new THREE.MeshStandardMaterial({vertexColors:true,roughness:1});
+const materialLoader = new THREE.TextureLoader();
+const materialBase = import.meta.env.BASE_URL + 'assets/materials/';
+const groundMap = materialLoader.load(materialBase + 'rocky_terrain_diff_2k.jpg');
+const groundNormal = materialLoader.load(materialBase + 'rocky_terrain_nor_gl_2k.jpg');
+const groundRough = materialLoader.load(materialBase + 'rocky_terrain_rough_2k.jpg');
+for (const t of [groundMap,groundNormal,groundRough]) {
+  t.wrapS=t.wrapT=THREE.RepeatWrapping; t.repeat.set(34,34); t.anisotropy=8;
+}
+groundMap.colorSpace=THREE.SRGBColorSpace;
+const terrainMat=new THREE.MeshStandardMaterial({
+  map:groundMap, normalMap:groundNormal, roughnessMap:groundRough,
+  vertexColors:true, roughness:.98, normalScale:new THREE.Vector2(1.25,1.25)
+});
 const terrain=new THREE.Mesh(terrainGeo,terrainMat);
 terrain.receiveShadow=true;
 scene.add(terrain);
@@ -178,20 +190,7 @@ for(let i=0;i<13;i++){
 const castleGroup=new THREE.Group();
 castleGroup.position.set(0,0,-115);
 scene.add(castleGroup);
-const loader=new GLTFLoader();
-loader.load(import.meta.env.BASE_URL+'assets/hogwarts-castle.glb', gltf=>{
-  const model=gltf.scene;
-  model.rotation.x=-Math.PI/2;
-  model.scale.setScalar(1);
-  model.traverse(o=>{
-    if(!o.isMesh) return;
-    o.castShadow=true; o.receiveShadow=true;
-    if(o.material){o.material.roughness=Math.max(.72,o.material.roughness??.85);o.material.envMapIntensity=.55;}
-  });
-  castleGroup.add(model);
-  // Seat the keep on the uneven shelf, rather than floating above a flat ground plane.
-  castleGroup.position.y=terrainHeight(0,-115)-6;
-},err=>console.warn('Castle asset could not be loaded:',err));
+buildHogwartsCastle(scene, terrainHeight(0,-115)-6);
 
 // High overcast sky, sun disc and layered volumetric-looking cloud banks.
 const skyGeo=new THREE.SphereGeometry(1800,32,18);
