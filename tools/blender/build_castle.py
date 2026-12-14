@@ -58,12 +58,16 @@ def cube(name, loc, scale, mat, edge=.12):
 def cylinder(name, loc, radius, depth, mat, vertices=32, edge=.08):
     bpy.ops.mesh.primitive_cylinder_add(vertices=vertices, radius=radius, depth=depth, location=loc)
     o=bpy.context.object; o.name=name; assign(o,mat)
+    # Blender cylinders are Z-axis by default; this project authors architecture Y-up.
+    o.rotation_euler[0]=math.radians(90)
     if edge: bevel(o,edge,2)
     return o
 
 def cone(name, loc, radius, depth, mat, vertices=32):
     bpy.ops.mesh.primitive_cone_add(vertices=vertices, radius1=radius, radius2=0.035, depth=depth, location=loc)
     o=bpy.context.object; o.name=name; assign(o,mat)
+    # Match the Y-up architectural convention used by all wall and roof dimensions.
+    o.rotation_euler[0]=math.radians(90)
     bevel(o,.035,2)
     return o
 
