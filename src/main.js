@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { PointerLockControls } from 'three/addons/controls/PointerLockControls.js';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import './style.css';
 
 const canvas = document.querySelector('#world');
@@ -54,6 +55,8 @@ sun.shadow.camera.top = 180; sun.shadow.camera.bottom = -180;
 scene.add(sun);
 
 const exterior = new THREE.Group();
+const castleArchitecture = new THREE.Group();
+exterior.add(castleArchitecture);
 const interior = new THREE.Group();
 scene.add(exterior, interior);
 interior.visible = false;
@@ -117,12 +120,12 @@ path.rotation.y = .12;
 
 // Castle base, keep, wings and clustered towers
 box(exterior, [0, 3, 0], [84, 6, 65], materials.dark);
-building(exterior, 0, 0, 42, 34, 48, { towers: true });
+building(castleArchitecture, 0, 0, 42, 34, 48, { towers: true });
 building(exterior, -42, 8, 25, 30, 31, { towers: true });
 building(exterior, 43, 5, 27, 31, 35, { towers: true });
 building(exterior, -12, -34, 30, 22, 27, { towers: true });
 building(exterior, 25, -33, 27, 23, 30, { towers: true });
-tower(exterior, 0, 0, 6, 78, 48);
+tower(castleArchitecture, 0, 0, 6, 78, 48);
 tower(exterior, -20, 2, 4.4, 57, 30);
 tower(exterior, 20, 2, 4.8, 63, 34);
 tower(exterior, 0, -26, 3.8, 48, 25);
@@ -417,6 +420,25 @@ for (let i=0;i<5;i++) {
 const libraryExit = box(library,[0,5,27.8],[7,10,.8],materials.gold); libraryExit.userData.action='castle';
 const classroomExit = box(classroom,[0,5,25.8],[7,10,.8],materials.gold); classroomExit.userData.action='castle';
 const astronomyExit = box(astronomy,[0,5,19.8],[7,10,.8],materials.gold); astronomyExit.userData.action='castle';
+
+// Blender-authored castle asset (generated in CI and exported as glTF).
+// The surrounding terrain, lake, bridge and navigation remain native Three.js.
+const castleAssetLoader = new GLTFLoader();
+castleAssetLoader.load('./assets/hogwarts-castle.glb', (gltf) => {
+  castleArchitecture.clear();
+  castleArchitecture.add(gltf.scene);
+  gltf.scene.traverse((object) => {
+    if (object.isMesh) {
+      object.castShadow = true;
+      object.receiveShadow = true;
+      if (object.material) {
+        object.material.envMapIntensity = 0.8;
+      }
+    }
+  });
+}, undefined, (error) => {
+  console.warn('Blender castle asset unavailable; using procedural fallback.', error);
+});
 
 // Raycast selection and navigation
 const raycaster = new THREE.Raycaster();
