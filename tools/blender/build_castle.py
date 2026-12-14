@@ -18,8 +18,11 @@ def material(name, color, roughness=0.86, metallic=0.0, emission=None, strength=
     bs.inputs["Roughness"].default_value=roughness
     bs.inputs["Metallic"].default_value=metallic
     if emission:
-        bs.inputs["Emission Color"].default_value=(*emission,1)
-        bs.inputs["Emission Strength"].default_value=strength
+        emission_socket = bs.inputs.get("Emission Color") or bs.inputs.get("Emission")
+        if emission_socket:
+            emission_socket.default_value=(*emission,1)
+        if bs.inputs.get("Emission Strength"):
+            bs.inputs["Emission Strength"].default_value=strength
     return m
 
 stone=material("Weathered warm limestone",(0.39,0.37,0.33),.94)
