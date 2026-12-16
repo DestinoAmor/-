@@ -1,8 +1,11 @@
 """Return Plan Arctic scene builder. Run: blender -b --python build_arctic_scene.py"""
-import bpy, math, random, os
+import bpy, math, random, os, sys
 from mathutils import Vector
 random.seed(27)
 ROOT=os.path.dirname(os.path.abspath(__file__))
+# Ubuntu's Blender package ships its exporter separately from the embedded Python path.
+for candidate in ['/usr/lib/python3/dist-packages', '/usr/lib/python3.12/dist-packages']:
+    if os.path.isdir(candidate) and candidate not in sys.path: sys.path.append(candidate)
 bpy.ops.object.select_all(action='SELECT'); bpy.ops.object.delete(use_global=False)
 def mat(n,c,r=.8,m=0):
  x=bpy.data.materials.new(n); x.diffuse_color=(*c,1); x.use_nodes=True
